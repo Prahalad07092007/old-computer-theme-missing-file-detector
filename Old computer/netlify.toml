@@ -1,0 +1,10 @@
+# Netlify configuration for FILE 04-C — INSERT DISK 404
+# Docs: https://docs.netlify.com/configure-and-deploy/builds/build-configuration/
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# No redirect rules are defined on purpose.
+# Netlify automatically serves the custom 404.html from the publish
+# directory with a genuine HTTP 404 status for any missing URL.

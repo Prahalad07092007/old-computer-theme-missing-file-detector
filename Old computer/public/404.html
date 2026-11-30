@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="INSERT DISK 404 — the page you requested was not found on this disk."
+    />
+    <meta name="theme-color" content="#0d0d0a" />
+    <title>404 — FILE NOT FOUND · INSERT DISK 404</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ============================================================
+         INSERT DISK 404 — standalone 404 page
+         Pure HTML/CSS. No JavaScript, no React, no app assets.
+         ============================================================ */
+      :root {
+        --crt: #1a1a16;
+        --screen: #12120d;
+        --amber: #ffcf7b;
+        --amber-bright: #ffe7ba;
+        --bezel: #666258;
+        --green: #9dff7a;
+        --red: #ff6868;
+        --muted: #b5a78d;
+        --faint: #7c7462;
+        --line: rgba(255, 207, 123, 0.17);
+        --line-strong: rgba(255, 207, 123, 0.38);
+        --font-mono: "IBM Plex Mono", "Courier New", Consolas, monospace;
+        --font-display: "VT323", "IBM Plex Mono", "Courier New", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px 16px 36px;
+        color: var(--amber);
+        background:
+          radial-gradient(900px 520px at 50% 10%, rgba(255, 207, 123, 0.075), transparent 62%),
+          linear-gradient(180deg, #0d0d0a 0%, #0a0a08 55%, #080806 100%);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(255, 207, 123, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 207, 123, 0.028) 1px, transparent 1px);
+        background-size: 64px 64px;
+        mask-image: radial-gradient(circle at 50% 18%, black, transparent 78%);
+        -webkit-mask-image: radial-gradient(circle at 50% 18%, black, transparent 78%);
+      }
+
+      ::selection {
+        background: var(--amber);
+        color: #151510;
+      }
+
+      a:focus-visible {
+        outline: 1px solid var(--amber-bright);
+        outline-offset: 3px;
+      }
+
+      /* ---------- monitor frame ---------- */
+      .monitor {
+        position: relative;
+        width: min(680px, 100%);
+      }
+
+      .bezel {
+        border-radius: 22px;
+        padding: 10px 12px 12px;
+        border: 1px solid #4a463c;
+        background: linear-gradient(
+          147deg,
+          #575349 0%,
+          #3b3831 22%,
+          #2b2924 55%,
+          #1d1c18 85%,
+          #35322b 100%
+        );
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.16),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+          0 2px 0 #12120f,
+          0 26px 60px -22px rgba(0, 0, 0, 0.95),
+          0 0 80px rgba(255, 207, 123, 0.045);
+      }
+
+      .bezel-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        height: 25px;
+        padding: 0 9px 7px;
+      }
+
+      .bezel-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #cbc4b5;
+        font-size: 8px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .bezel-brand b {
+        color: #efe8d8;
+        font-weight: 600;
+      }
+
+      .bezel-brand i {
+        width: 4px;
+        height: 4px;
+        background: #8d8677;
+        transform: rotate(45deg);
+      }
+
+      .vents {
+        flex: 1;
+        height: 7px;
+        max-width: 250px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.55) 0 2px,
+          rgba(255, 255, 255, 0.06) 2px 4px
+        );
+        border-radius: 2px;
+        opacity: 0.8;
+      }
+
+      .bezel-leds {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #a9a293;
+        font-size: 7.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .led {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #3a382f;
+        box-shadow: inset 0 0 2px #000;
+      }
+
+      .led.is-amber {
+        background: var(--amber);
+        box-shadow: 0 0 8px rgba(255, 207, 123, 0.9), inset 0 0 2px #fff;
+        animation: ledPulse 1.8s ease-in-out infinite;
+      }
+
+      .led.is-red {
+        background: var(--red);
+        box-shadow: 0 0 8px rgba(255, 104, 104, 0.8);
+      }
+
+      .screen-well {
+        position: relative;
+        padding: 8px;
+        border-radius: 15px;
+        background: linear-gradient(180deg, #0a0a07, #171612 55%, #0b0b08);
+        box-shadow:
+          inset 0 2px 10px rgba(0, 0, 0, 0.9),
+          inset 0 0 0 1px #000,
+          0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .crt {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px / 24px;
+        background: radial-gradient(
+          ellipse at 50% 44%,
+          #21211a 0%,
+          #181811 48%,
+          #10100c 78%,
+          #0a0a07 100%
+        );
+        box-shadow:
+          inset 0 0 70px rgba(0, 0, 0, 0.85),
+          inset 0 0 10px rgba(255, 207, 123, 0.08),
+          0 0 0 1px #000;
+        isolation: isolate;
+        animation: screenOn 620ms cubic-bezier(0.22, 0.7, 0.24, 1) both;
+      }
+
+      .crt-inner {
+        position: relative;
+        z-index: 2;
+        padding: clamp(26px, 5vw, 44px) clamp(20px, 5vw, 44px);
+        text-align: center;
+        animation: crtFlicker 7s steps(1, end) infinite;
+      }
+
+      .crt-fx,
+      .crt-vignette,
+      .crt-sweep {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .crt-fx {
+        z-index: 20;
+        border-radius: inherit;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0.26) 0px,
+          rgba(0, 0, 0, 0.26) 1px,
+          rgba(0, 0, 0, 0) 1px,
+          rgba(0, 0, 0, 0) 3px
+        );
+        opacity: 0.5;
+      }
+
+      .crt-vignette {
+        z-index: 21;
+        border-radius: inherit;
+        background: radial-gradient(
+          ellipse at 50% 50%,
+          transparent 52%,
+          rgba(0, 0, 0, 0.42) 88%,
+          rgba(0, 0, 0, 0.7) 100%
+        );
+        box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.55);
+      }
+
+      .crt-sweep {
+        z-index: 22;
+        border-radius: inherit;
+        overflow: hidden;
+        opacity: 0.5;
+      }
+
+      .crt-sweep::before {
+        content: "";
+        position: absolute;
+        left: -20%;
+        right: -20%;
+        top: -30%;
+        height: 34%;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(255, 207, 123, 0.045),
+          transparent
+        );
+        animation: phosphorSweep 9s linear infinite;
+      }
+
+      /* ---------- screen content ---------- */
+      .kicker {
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      .display {
+        font-family: var(--font-display);
+        font-weight: 400;
+        letter-spacing: 0.02em;
+        line-height: 0.95;
+        color: var(--amber-bright);
+      }
+
+      .title {
+        margin: 10px 0 0;
+        font-size: clamp(40px, 9vw, 68px);
+      }
+
+      .title .num {
+        color: var(--red);
+        text-shadow: 0 0 22px rgba(255, 104, 104, 0.35);
+      }
+
+      .error-line {
+        margin: 14px auto 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border: 1px solid rgba(255, 104, 104, 0.45);
+        background: rgba(255, 104, 104, 0.07);
+        color: var(--red);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .error-line::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--red);
+        box-shadow: 0 0 8px var(--red);
+      }
+
+      .friendly {
+        margin: 20px auto 0;
+        max-width: 46ch;
+        font-size: 12px;
+        line-height: 1.85;
+        color: var(--muted);
+      }
+
+      .friendly b {
+        color: var(--amber);
+        font-weight: 500;
+      }
+
+      .retro-error {
+        margin: 22px auto 0;
+        max-width: 520px;
+        padding: 13px 16px;
+        border: 1px solid var(--line);
+        background: rgba(0, 0, 0, 0.24);
+        text-align: left;
+        font-size: 10.5px;
+        line-height: 2;
+        color: var(--muted);
+        letter-spacing: 0.04em;
+      }
+
+      .retro-error .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .retro-error .row span:first-child {
+        color: var(--faint);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 8.5px;
+        flex: none;
+      }
+
+      .retro-error .row span:last-child {
+        color: var(--amber);
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      .retro-error .row.is-bad span:last-child {
+        color: var(--red);
+      }
+
+      .actions {
+        margin-top: 26px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 11px 18px;
+        border: 1px solid var(--line-strong);
+        border-radius: 1px;
+        background: transparent;
+        color: var(--amber);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: background 130ms ease, color 130ms ease, border-color 130ms ease,
+          transform 80ms ease;
+      }
+
+      .btn:hover {
+        background: rgba(255, 207, 123, 0.12);
+        border-color: var(--amber);
+      }
+
+      .btn:active {
+        transform: translateY(1px);
+      }
+
+      .btn-primary {
+        background: var(--amber);
+        border-color: var(--amber);
+        color: #17160f;
+        box-shadow: 0 0 22px -8px rgba(255, 207, 123, 0.8);
+      }
+
+      .btn-primary:hover {
+        background: var(--amber-bright);
+        border-color: var(--amber-bright);
+        color: #12120c;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 8px;
+        height: 13px;
+        margin-left: 3px;
+        vertical-align: -2px;
+        background: var(--amber);
+        animation: blink 1.05s steps(1, end) infinite;
+      }
+
+      .foot-note {
+        margin-top: 22px;
+        font-size: 8.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--faint);
+        line-height: 1.9;
+      }
+
+      .foot-note b {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      /* ---------- bezel foot + stand ---------- */
+      .bezel-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 9px 0;
+      }
+
+      .drive-bay {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .drive-label {
+        color: #b7b0a0;
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .floppy-slot {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        width: 116px;
+        height: 17px;
+        padding-right: 7px;
+        border-radius: 2px;
+        background: linear-gradient(180deg, #1a1915, #2a2822 55%, #151410);
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .floppy-slot::before {
+        content: "";
+        width: 64px;
+        height: 3px;
+        margin-right: 6px;
+        border-radius: 2px;
+        background: #0a0a08;
+        box-shadow: inset 0 1px 2px #000;
+      }
+
+      .floppy-slot::after {
+        content: "";
+        width: 10px;
+        height: 4px;
+        border: 1px solid #6c675b;
+        border-radius: 1px;
+      }
+
+      .bezel-print {
+        color: #7f796c;
+        font-size: 7px;
+        letter-spacing: 0.18em;
+        text-align: center;
+        text-transform: uppercase;
+        line-height: 1.7;
+        white-space: nowrap;
+      }
+
+      .bezel-print b {
+        color: #a9a294;
+        font-weight: 500;
+      }
+
+      .monitor-neck {
+        width: 92px;
+        height: 18px;
+        margin-inline: auto;
+        border-inline: 1px solid #2a2821;
+        background: linear-gradient(180deg, #2b2923, #201f1a);
+      }
+
+      .monitor-base {
+        width: min(430px, 62%);
+        height: 15px;
+        margin-inline: auto;
+        border-radius: 0 0 14px 14px;
+        border: 1px solid #33302a;
+        border-top: 0;
+        background: linear-gradient(180deg, #302e27, #1c1b17 65%, #11110d);
+        box-shadow: 0 20px 32px -16px rgba(0, 0, 0, 0.9);
+      }
+
+      .page-foot {
+        margin-top: 26px;
+        text-align: center;
+        font-size: 8px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #6f6859;
+        line-height: 1.9;
+        max-width: 60ch;
+      }
+
+      .page-foot b {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      /* ---------- animations ---------- */
+      @keyframes screenOn {
+        0% {
+          filter: brightness(0);
+          transform: scaleY(0.006);
+          opacity: 0.4;
+        }
+        18% {
+          filter: brightness(2.4);
+          transform: scaleY(0.05);
+          opacity: 1;
+        }
+        45% {
+          filter: brightness(1.4);
+          transform: scaleY(1.008);
+        }
+        100% {
+          filter: brightness(1);
+          transform: scaleY(1);
+        }
+      }
+
+      @keyframes crtFlicker {
+        0%,
+        96%,
+        100% {
+          opacity: 1;
+        }
+        96.5% {
+          opacity: 0.965;
+        }
+        97% {
+          opacity: 1;
+        }
+        98.4% {
+          opacity: 0.98;
+        }
+      }
+
+      @keyframes phosphorSweep {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(430%);
+        }
+      }
+
+      @keyframes blink {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes ledPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.55;
+        }
+      }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 680px) {
+        body {
+          padding: 16px 10px 24px;
+        }
+
+        .bezel {
+          border-radius: 16px;
+          padding: 6px 7px 8px;
+        }
+
+        .bezel-top {
+          height: 19px;
+          padding: 0 5px 4px;
+        }
+
+        .bezel-brand i,
+        .bezel-brand small {
+          display: none;
+        }
+
+        .bezel-print {
+          display: none;
+        }
+
+        .bezel-leds span {
+          display: none;
+        }
+
+        .screen-well {
+          padding: 5px;
+          border-radius: 11px;
+        }
+
+        .crt {
+          border-radius: 12px / 16px;
+        }
+
+        .bezel-foot {
+          padding: 7px 4px 0;
+        }
+
+        .floppy-slot {
+          width: 78px;
+          height: 14px;
+        }
+
+        .floppy-slot::before {
+          width: 36px;
+        }
+
+        .drive-label {
+          font-size: 7px;
+          letter-spacing: 0.12em;
+        }
+
+        .monitor-neck {
+          height: 12px;
+          width: 70px;
+        }
+
+        .monitor-base {
+          height: 11px;
+        }
+
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .btn {
+          width: 100%;
+          min-height: 48px;
+        }
+
+        .retro-error {
+          font-size: 9.5px;
+        }
+
+        .retro-error .row {
+          flex-direction: column;
+          gap: 1px;
+          padding: 4px 0;
+        }
+
+        .retro-error .row span:last-child {
+          text-align: left;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+        }
+
+        .crt-fx {
+          opacity: 0.35;
+        }
+
+        .crt-sweep {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="monitor" aria-label="Page not found">
+      <div class="bezel">
+        <div class="bezel-top">
+          <div class="bezel-brand">
+            <b>PHOSPHOR</b> 4400 <i /> <span>CRT-14</span>
+          </div>
+          <div class="vents" aria-hidden="true"></div>
+          <div class="bezel-leds">
+            <span class="led is-amber" aria-hidden="true"></span>
+            <span>PWR</span>
+            <span class="led is-red" aria-hidden="true"></span>
+            <span>ERR</span>
+            <span>A: 1.44MB</span>
+          </div>
+        </div>
+
+        <div class="screen-well">
+          <div class="crt">
+            <div class="crt-inner">
+              <p class="kicker">FILE 04-C · DRIVE A: · WEB ARCHIVE</p>
+              <h1 class="display title">INSERT DISK <span class="num">404</span></h1>
+              <p class="error-line">Error 404 — File not found</p>
+
+              <p class="friendly">
+                The page you requested could not be found on this disk. It may have been
+                moved, renamed, or never existed. The archive itself is fine — only this
+                one address is missing.
+              </p>
+
+              <div class="retro-error" role="note" aria-label="Retro error details">
+                <div class="row">
+                  <span>Requested path</span>
+                  <span>A:\WEBSITE\PAGE.HTML</span>
+                </div>
+                <div class="row is-bad">
+                  <span>Data status</span>
+                  <span>UNAVAILABLE</span>
+                </div>
+                <div class="row">
+                  <span>Directory status</span>
+                  <span>ACCESSIBLE</span>
+                </div>
+                <div class="row">
+                  <span>Recovery</span>
+                  <span>RETURN TO ROOT (A:\)</span>
+                </div>
+              </div>
+
+              <div class="actions">
+                <a class="btn btn-primary" href="/">Return to website home</a>
+                <a class="btn" href="/">Enter computer simulation</a>
+              </div>
+
+              <p class="foot-note">
+                Press a button to return to A:\ <span class="cursor" aria-hidden="true"></span>
+                <br />
+                <b>Fictional system.</b> No real disk is accessed.
+              </p>
+            </div>
+            <div class="crt-fx" aria-hidden="true"></div>
+            <div class="crt-vignette" aria-hidden="true"></div>
+            <div class="crt-sweep" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="bezel-foot">
+          <div class="drive-bay">
+            <span class="drive-label">Drive A:</span>
+            <span class="floppy-slot" aria-hidden="true"></span>
+          </div>
+          <div class="bezel-print">
+            <b>INSERT DISK 404</b>
+            <br />
+            FICTIONAL ARCHIVE UNIT · 1997
+          </div>
+          <div class="drive-bay">
+            <span class="drive-label">1.44MB</span>
+          </div>
+        </div>
+      </div>
+      <div class="monitor-neck" aria-hidden="true"></div>
+      <div class="monitor-base" aria-hidden="true"></div>
+    </main>
+
+    <footer class="page-foot">
+      <b>INSERT DISK 404</b> — a fictional 1997 computer. This page is a simulation
+      notice, not a real disk error. All recovery results on this site are simulated.
+    </footer>
+  </body>
+</html>
